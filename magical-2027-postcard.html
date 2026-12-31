@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 için küçük bir dilek</title>
+<meta name="claude:search" content="An interactive New Year 2027 pop-up greeting card. Tap a red envelope, open the card, watch fireworks and a paper luck character, read a wish, then burn it into golden ash.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--w:min(92vw,400px,50vh);--h:calc(var(--w)*.82);--gold:#e8c77e;--red:#8e1524;--ivory:#f6ecd6}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#240a14;font-family:'Cormorant Garamond',Georgia,serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#68172a,#240a14 70%,#0c0d22);transition:filter 2s}
+#stage.warm{filter:sepia(.25) saturate(1.3) brightness(1.08)}
+#stage.night{background:radial-gradient(circle at 50% 45%,#1d2556,#080a1c 75%);filter:none}
+canvas{position:absolute;pointer-events:none}
+#bg,#fx{inset:0;width:100%;height:100%}#fx{z-index:8}
+.env{position:absolute;left:50%;top:56%;width:calc(var(--w)*.86);height:calc(var(--w)*.56);margin-left:calc(var(--w)*-.43);margin-top:calc(var(--w)*-.28);transition:transform 1.4s,opacity 1.4s;cursor:pointer;perspective:800px}
+.env i{position:absolute;inset:0}
+#back{z-index:1;background:#5a0914;box-shadow:0 30px 50px #0009}
+#front{z-index:3}
+.pocket{background:repeating-linear-gradient(115deg,#fff0 0 3px,#ffffff07 3px 4px),linear-gradient(#a81c2e,#7d0f1f);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.pocket+i{border:1px solid #e8c77e99;margin:6px;clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%)}
+.flap{bottom:38%!important;background:linear-gradient(#b92438,#85101f);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform 1.2s}
+.seal{position:absolute;left:50%;top:62%;width:17%;aspect-ratio:1;margin:-8.5% 0 0 -8.5%}
+.seal b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#c59238 55%,#805716);box-shadow:inset 0 0 0 4px #a8781f88;color:#6b450c;font:700 calc(var(--w)*.06)/calc(var(--w)*.146) serif;text-align:center;clip-path:polygon(0 0,55% 0,45% 50%,56% 100%,0 100%);transition:.8s}
+.seal b+b{clip-path:polygon(55% 0,100% 0,100% 100%,56% 100%,45% 50%)}
+.open .flap{transform:rotateX(180deg)}
+.open .seal b{transform:translate(-40%,60%) rotate(-35deg);opacity:0}.open .seal b+b{transform:translate(40%,60%) rotate(35deg)}
+.env.aside{transform:translateY(55%) scale(.85);opacity:.35}
+#card{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--h)*2);margin:calc(var(--h)*-1) 0 0 calc(var(--w)*-.5);z-index:2;perspective:1300px;visibility:hidden;cursor:pointer}
+#inner,#cover,#pop{position:absolute;left:0;width:100%;transform-style:preserve-3d}
+#inner{top:0;height:100%;transform:translateY(calc(var(--h)*-.5));transition:transform 1.8s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border-radius:4px}
+.paper{background:repeating-linear-gradient(37deg,#8a642008 0 2px,#fff0 2px 5px),radial-gradient(#fbf5e6,#ecdcb8);color:#4a1a20;box-shadow:0 18px 35px #0007}
+.paper:after,.front:after{content:"";position:absolute;inset:8px;border:3px double #b8903f;pointer-events:none}
+#floor{position:absolute;top:var(--h);height:var(--h);width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5% 8%}
+#floor p{opacity:0;transition:opacity 2.2s,filter 2.2s;filter:blur(4px);text-shadow:0 1px 0 #fff}
+#floor .greet{font:500 calc(var(--w)*.047)/1.32 'Cormorant Garamond',serif;color:#2b0d12;margin:auto 0}
+#floor .latin{font:calc(var(--w)*.038)/1.25 'Great Vibes',cursive;color:#111;transition-delay:1.8s}
+.said #floor p{opacity:1;filter:none}
+#cover{top:var(--h);height:var(--h);transform-origin:top;transform:translateZ(1px);transition:transform 1.8s cubic-bezier(.5,0,.25,1)}
+.front{background:radial-gradient(circle,#a51d30,#650b19);color:var(--gold);box-shadow:0 18px 35px #0008}
+.front svg,.sky svg{width:100%;height:100%;display:block}
+.sky{transform:rotateX(180deg);background:linear-gradient(#0d1438,#34194a 75%,#6b1c3a)}
+.sky canvas{inset:0;width:100%;height:100%}
+.sky p{position:absolute;top:8%;left:8%;right:8%;text-align:center;color:#f2c95c;font:italic 600 calc(var(--w)*.05)/1.2 'Cormorant Garamond',serif;opacity:0;transition:opacity 2s}
+.said .sky p{opacity:1}
+.up #inner{transform:none}.up #cover{transform:translateZ(-1px) rotateX(180deg)}
+#pop{top:var(--h);height:0}
+#pop>div{position:absolute;bottom:0;transform-origin:bottom;transform:translateZ(var(--z)) rotateY(var(--y,0deg)) rotateX(-90deg);opacity:0;transition:transform 1.5s cubic-bezier(.3,1.4,.5,1) var(--d),opacity .4s var(--d);filter:drop-shadow(0 5px 3px #0007);pointer-events:none}
+#pop svg{width:100%;display:block;overflow:visible}
+.rise #pop>div{transform:translateZ(var(--z)) rotateY(var(--y,0deg));opacity:1}
+#num{font:700 calc(var(--w)*.25)/.9 'Cormorant Garamond',serif;color:#f4d488;width:100%;text-align:center;text-shadow:1px 1px 0 #fff0bd,2px 3px 0 #a8792b,3px 5px 0 #6e4a14}
+.arm,#kid,#heart,#lips,#smile{transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .5s;transform-box:view-box}
+#kid{transform-origin:60px 90px;transform:scaleX(.25)}.turn #kid{transform:none}
+.arm{transform-origin:45px 82px}.arm.r{transform-origin:75px 82px}
+#lips,#heart{opacity:0}
+.kiss .arm.r{transform:rotate(-198deg)}.kiss #lips{opacity:1}.kiss #smile{opacity:0}
+.kiss #heart{opacity:1;transform:translate(34px,-34px) scale(1.7)}
+.hug .arm{transform:rotate(75deg)}.hug .arm.r{transform:rotate(-75deg)}.hug #heart{opacity:0;transform:translate(48px,-70px) scale(2.3)}
+.joy #kid{animation:hop 1.1s 3}@keyframes hop{50%{transform:translateY(-9px) rotate(4deg)}}
+#hint{position:absolute;z-index:9;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;background:none;border:0;color:#f8e6bd;font:italic 500 20px 'Cormorant Garamond',serif;opacity:0;transition:opacity 1.2s;animation:float 2.4s ease-in-out infinite;cursor:pointer;padding:6px 14px;text-shadow:0 2px 6px #000}
+#hint.on{opacity:1}@keyframes float{50%{transform:translateY(-5px)}}
+#end{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#f6e2ae;opacity:0;visibility:hidden;transition:opacity 2.5s,visibility 2.5s}
+.night #end{opacity:1;visibility:visible}
+#end h1{font:500 clamp(34px,8vw,58px)/1.15 'Great Vibes',cursive}
+#end p{font-style:italic;font-size:18px;margin:14px 0 36px;color:#c9c4e4}
+#end button{background:none;border:1px solid #e8c77e88;border-radius:30px;color:#f6e2ae;font:500 17px 'Cormorant Garamond',serif;padding:9px 24px;cursor:pointer}
+</style></head><body>
+<div id="stage"></div>
+<template id="tpl">
+<canvas id="bg"></canvas>
+<div class="env" id="back"><i></i></div>
+<div id="card"><div id="inner">
+ <div id="floor" class="face paper"><p class="greet"></p><p class="latin" lang="la"></p></div>
+ <div id="cover">
+  <div class="face front"><svg viewBox="0 0 400 288"><g fill="none" stroke="#e8c77e" stroke-width="1.5"><path id="burst" d="M200 72V34M222 76L240 45M178 76L160 45M238 90L272 72M162 90L128 72"/><circle cx="70" cy="70" r="3"/><circle cx="330" cy="62" r="4"/><circle cx="322" cy="196" r="2"/><circle cx="80" cy="190" r="3"/></g><text x="200" y="182" text-anchor="middle" font-size="108" font-weight="700" fill="#f2d593" font-family="Cormorant Garamond,serif">2027</text><text x="200" y="222" text-anchor="middle" font-size="21" font-style="italic" fill="#f8e6bd" font-family="Cormorant Garamond,serif">Yeni yılın için küçük bir dilek</text></svg></div>
+  <div class="face sky"><canvas id="sky"></canvas><p class="wish"></p></div>
+ </div>
+ <div id="pop">
+  <div style="--z:8px;--d:0s;left:14%;width:72%"><svg viewBox="0 0 300 150"><path d="M10 150V85Q20 8 150 5Q280 8 290 85V150H262V90Q245 33 150 30Q55 33 38 90V150Z" fill="#8e1524" stroke="#e8c77e" stroke-width="3"/><path d="M24 150V87Q42 20 150 17Q258 20 276 87V150" fill="none" stroke="#f6ecd6" stroke-width="2" stroke-dasharray="2 8"/></svg></div>
+  <div style="--z:22px;--y:32deg;--d:.2s;left:1%;width:25%"><svg viewBox="0 0 70 100"><path d="M35 0L58 35H47L66 64H51L70 90H0L19 64H4L23 35H12Z" fill="#24485a" stroke="#f6ecd6" stroke-width="2"/></svg></div>
+  <div style="--z:22px;--y:-32deg;--d:.2s;right:1%;width:25%"><svg viewBox="0 0 70 100"><path d="M35 0L58 35H47L66 64H51L70 90H0L19 64H4L23 35H12Z" fill="#24485a" stroke="#f6ecd6" stroke-width="2"/></svg></div>
+  <div style="--z:30px;--d:.8s;left:0;width:100%;bottom:calc(var(--w)*.23)"><div id="num">2027</div></div>
+  <div style="--z:55px;--d:1.4s;left:39.5%;width:21%;bottom:calc(var(--w)*.065)"><svg id="girl" viewBox="0 0 120 90" style="clip-path:inset(-200% -100% 0 -100%)"><defs><radialGradient id="moon"><stop offset=".45" stop-color="#f3e9ff" stop-opacity=".75"/><stop offset="1" stop-color="#f3e9ff" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="48" r="42" fill="url(#moon)"/><g id="kid">
+   <path d="M80 118Q112 120 105 88Q101 75 111 70" fill="none" stroke="#0b090d" stroke-width="8" stroke-linecap="round"/>
+   <g fill="#0b090d"><ellipse cx="47" cy="132" rx="11" ry="7"/><ellipse cx="73" cy="132" rx="11" ry="7"/><path d="M60 68Q36 74 34 118Q38 134 60 134Q82 134 86 118Q84 74 60 68Z"/></g>
+   <g class="arm"><path d="M45 82L33 110" stroke="#0b090d" stroke-width="10" stroke-linecap="round"/><circle cx="32" cy="113" r="7" fill="#0b090d"/></g>
+   <path d="M33 40L31 9L52 23Q60 21 68 23L89 9L87 40Q93 76 60 76Q27 76 33 40Z" fill="#0b090d"/>
+   <path d="M36 17L37 33L47 25ZM84 17L83 33L73 25Z" fill="#d9798c"/>
+   <g fill="#f4d35e"><ellipse cx="49" cy="47" rx="7" ry="8"/><ellipse cx="71" cy="47" rx="7" ry="8"/></g>
+   <g fill="#0b090d"><ellipse cx="50" cy="48" rx="3" ry="6.5"/><ellipse cx="70" cy="48" rx="3" ry="6.5"/></g>
+   <g fill="#fff"><circle cx="52" cy="44" r="1.8"/><circle cx="72" cy="44" r="1.8"/></g>
+   <path d="M56 56H64L60 61Z" fill="#ee8fa0"/>
+   <path d="M43 59L20 55M43 63L21 66M77 59L100 55M77 63L99 66" stroke="#f6ecd6" stroke-width="1" stroke-linecap="round"/>
+   <path id="smile" d="M52 63q4 5 8-1q4 6 8 1" fill="none" stroke="#f6ecd6" stroke-width="1.8" stroke-linecap="round"/><circle id="lips" cx="60" cy="66" r="3.5" fill="#ee6f86"/>
+   <path d="M60 79L45 73V87ZM60 79L75 73V87Z" fill="#c22c40" stroke="#f6ecd6"/><circle cx="60" cy="81" r="5" fill="#e8c77e"/>
+   <g class="arm r"><path d="M75 82L87 110" stroke="#0b090d" stroke-width="10" stroke-linecap="round"/><circle cx="88" cy="113" r="7" fill="#0b090d"/></g>
+   <path id="heart" d="M62 68c-9-7-6-13 0-8c6-5 9 1 0 8Z" fill="#ff6f8d"/></g></svg></div>
+  <div style="--z:70px;--d:.5s;left:3%;width:94%"><svg viewBox="0 0 320 24"><path d="M0 8L32 0V16L0 24ZM64 8L96 0V16L64 24ZM128 8L160 0V16L128 24ZM192 8L224 0V16L192 24ZM256 8L288 0V16L256 24Z" fill="#d9b56b"/><path d="M32 0L64 8V24L32 16ZM96 0L128 8V24L96 16ZM160 0L192 8V24L160 16ZM224 0L256 8V24L224 16ZM288 0L320 8V24L288 16Z" fill="#a98238"/></svg></div>
+ </div>
+</div></div>
+<div class="env" id="front"><i class="pocket"></i><i></i><i class="flap"></i><span class="seal"><b>27</b><b>27</b></span></div>
+<canvas id="fx"></canvas>
+<div id="end"><h1>2027 yılın büyülü olsun.</h1><p>Bazı dilekler evrene bırakılmak içindir.</p><button id="again">Yeni bir dilek tut</button></div>
+<button id="hint" class="on">Kırmızı zarfa dokun</button>
+</template>
+<script>
+// Edit your words here
+const TEXT={wish:"Yılını güzelleştirmesi umuduyla bu kartpostala senin için küçük bir dilek işledim. Okuduktan sonra onu yak.",
+latin:"Opto ut tibi annus plenus valetudinis, felicitatis et omnium votorum tuorum impletionis sit.",
+greet:"Geçmişteki seni bir kenara bırakıp gelecekteki seni keşfetme yolculuğunda; biraz daha cesaret, biraz daha özgürlük ve kendine karşı biraz daha şefkat diliyorum. Henüz tanışmadığın yanlarını keşfettiğin, ertelediğin hayallerine yaklaştığın ve hayatın sana sunduğu güzel tesadüflere kapını açık tuttuğun bir yıl olsun."};
+const stage=document.getElementById('stage'),$=s=>stage.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms)),R=(a,b)=>a+Math.random()*(b-a);
+let state,parts,party,burn;
+function init(){
+ stage.innerHTML=document.getElementById('tpl').innerHTML;stage.className='';
+ for(const k in TEXT)$('.'+k).textContent=TEXT[k];
+ state='envelope';parts={bg:[],sky:[],fx:[]};party=false;burn=0;
+}
+function hint(t){const h=$('#hint');h.classList.toggle('on',!!t);if(t)h.textContent=t}
+async function openEnvelope(){
+ state='busy';hint();const env=stage.querySelectorAll('.env'),c=$('#card');
+ env.forEach(e=>e.classList.add('open'));await wait(1200);$('#back').append($('.flap'));
+ c.style.visibility='visible';
+ const low='translateY(calc(var(--w)*.12)) scale(.55)',high='translateY(calc(var(--w)*-.38)) scale(.55)';
+ await c.animate([{transform:low},{transform:high}],{duration:1500,easing:'ease-in-out',fill:'forwards'}).finished;
+ c.style.zIndex=4;env.forEach(e=>e.classList.add('aside'));
+ await c.animate([{transform:high},{transform:'none'}],{duration:1200,easing:'ease-in-out',fill:'forwards'}).finished;
+ state='closed';hint('Karta dokun');
+}
+async function openCard(){
+ state='busy';hint();stage.querySelectorAll('.env').forEach(e=>e.style.opacity=0);
+ const c=$('#card');c.classList.add('up');await wait(1100);party=true;
+ await wait(700);c.classList.add('rise');
+ for(const [ms,k] of [[2600,'turn'],[1200,'kiss'],[1900,'hug'],[1500,'joy']]){await wait(ms);c.classList.remove('kiss');c.classList.add(k)}
+ await wait(900);c.classList.add('said');await wait(14000);
+ state='ready';hint('Şimdi ekrana tekrar dokun...');
+}
+function ignite(){state='burning';hint();stage.classList.add('warm');burn=performance.now()+900}
+document.addEventListener('click',e=>{
+ if(e.target.id==='again')return init();
+ const h=e.target.closest('#hint');
+ if(state==='envelope'&&(h||e.target.closest('.env')))openEnvelope();
+ else if(state==='closed'&&(h||e.target.closest('#card')))openCard();
+ else if(state==='ready')ignite();
+});
+const add=(layer,x,y,vx,vy,life,size,color,g=0)=>parts[layer].push({x,y,vx,vy,life,max:life,size,color,g});
+function firework(layer,x,y,s){const col=['#ffe29a','#f7e7c1','#ff5a6e','#ff9ec0'][R(0,4)|0];for(let i=0;i<38;i++){const a=i/38*6.283,v=R(.5,1)*s;add(layer,x,y,Math.cos(a)*v,Math.sin(a)*v,R(50,90),R(1,2.3),col,.018)}}
+function ctxFor(id){const c=$('#'+id),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function burnCard(x,now){
+ const p=Math.min(1,Math.max(0,(now-burn)/11000)),c=$('#card'),r=c.getBoundingClientRect(),W=r.width,H=r.height,pts=[];
+ for(let i=0;i<=40;i++){const u=i/40,px=u*W;
+  const py=H*(1.04-p*1.22)+Math.abs(u-.5)*H*.3*(1-p)+Math.sin(i*.9+now/600)*6+Math.sin(i*2.7)*9+Math.sin(i*5.3+now/230)*3;
+  pts.push([px,py])}
+ if(now<burn)return;
+ c.style.clipPath=`polygon(-20px -200px,${W+20}px -200px,${pts.slice().reverse().map(q=>q[0]+'px '+q[1]+'px').join(',')})`;
+ const line=(col,width,off,blur)=>{x.beginPath();pts.forEach(q=>x.lineTo(r.left+q[0],r.top+Math.min(q[1],H)-off));x.strokeStyle=col;x.lineWidth=width;x.shadowBlur=blur;x.shadowColor='#ff8a20';x.stroke()};
+ if(p<.86){line('#3b180acc',11,5,0);line('#ff7a18',4,0,18);line('#ffe7a0',1.5,0,8)}x.shadowBlur=0;
+ pts.forEach(q=>{if(q[1]>H+8||q[1]<0)return;const X=r.left+q[0],Y=r.top+q[1];
+  if(Math.random()<.4)add('fx',X,Y,R(-.3,.3),R(-1.8,-.6),R(14,30),R(3,7),Math.random()<.5?'#ff9a2e':'#ffd25a');
+  if(Math.random()<.07)add('fx',X,Y,R(-.7,.7),R(-2,-.7),R(90,170),R(1,2.4),'#ffd77a',-.004);
+  if(Math.random()<.05)add('fx',X,Y,R(-.6,.6),R(-1.2,-.3),R(100,180),R(2,4.5),'#8d8078',-.002);
+  if(Math.random()<.012)add('fx',X,Y,R(-.2,.2),-.7,110,R(12,22),'#b9a89d14')});
+ if(p>=1&&state==='burning'){state='end';c.style.visibility='hidden';stage.querySelectorAll('.env').forEach(e=>e.remove());stage.classList.remove('warm');stage.classList.add('night')}
+}
+function frame(now){
+ const L={bg:ctxFor('bg'),sky:ctxFor('sky'),fx:ctxFor('fx')},[,W,H]=L.bg;
+ if(Math.random()<(state==='end'?.35:.08))add('bg',R(0,W),R(0,H),R(-.15,.15),R(-.45,-.1),R(150,300),R(.6,2.2),'#f3d58c');
+ if(party&&state!=='burning'&&state!=='end'){const[,w,h]=L.sky;
+  if(Math.random()<.035)firework('sky',R(.12,.88)*w,R(.18,.65)*h,1.8);
+  if(Math.random()<.008)firework('bg',R(0,W),R(0,H*.5),2.6)}
+ if(burn&&state==='burning')burnCard(L.fx[0],now);
+ for(const k in parts){const x=L[k][0];parts[k]=parts[k].filter(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;q.life--;x.globalAlpha=Math.max(0,Math.min(1,q.life/q.max*1.6));x.fillStyle=q.color;x.beginPath();x.arc(q.x,q.y,q.size,0,7);x.fill();return q.life>0});x.globalAlpha=1}
+ requestAnimationFrame(frame);
+}
+init();requestAnimationFrame(frame);
+</script></body></html>
